@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 import "Model.js" as Model
 
@@ -20,10 +21,10 @@ Item {
 
   property string value: ""
   property bool recording: false
-  property color foreground: Color.foreground
-  property color background: Color.background
-  property color accent: Color.accent
-  property color urgent: Color.urgent
+  property color foreground: Commons.Color.foreground
+  property color background: Commons.Color.background
+  property color accent: Commons.Color.accent
+  property color urgent: Commons.Color.urgent
 
   // Modifier state flags + main key (source of truth)
   property bool modSuper: false

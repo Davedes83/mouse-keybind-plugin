@@ -4,6 +4,7 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 import "Model.js" as Model
 
@@ -16,11 +17,17 @@ Panel {
   implicitWidth: button.implicitWidth
   implicitHeight: button.implicitHeight
 
-  readonly property color foreground: bar ? bar.foreground : Color.foreground
+  readonly property color foreground: bar ? bar.foreground : Commons.Color.foreground
   readonly property color dim: Qt.darker(foreground, 1.55)
-  readonly property color urgent: bar ? bar.urgent : Color.urgent
+  readonly property color urgent: bar ? bar.urgent : Commons.Color.urgent
   readonly property string fontFamily: bar ? bar.fontFamily : Style.font.family
-  readonly property color accent: Color.accent
+  readonly property color accent: Commons.Color.accent
+
+  // Bar geometry, lifted off the host so the icon pair can flip on a
+  // left/right bar. The bar injects `fixedEdge` into widgets that declare it.
+  readonly property bool vertical: bar ? bar.vertical : false
+  readonly property int barSize: bar ? bar.barSize : Style.bar.sizeHorizontal
+  property string fixedEdge: "center"
 
   // The bar icon shows two glyphs (mouse + keyboard). Each is drawn at the
   // normal bar-icon optical size so they match their neighbours; the pair is
@@ -500,9 +507,14 @@ Panel {
       }
     }
 
-    Row {
+    // Side by side on a horizontal bar; stacked on a left/right bar, whose
+    // cross-axis width is only one icon slot. The clamped glyph size keeps
+    // the stacked pair inside that slot too.
+    Grid {
       anchors.centerIn: parent
-      spacing: Style.space(1)
+      columns: root.vertical ? 1 : 2
+      rowSpacing: Style.space(1)
+      columnSpacing: Style.space(1)
       scale: button.pressScale
 
       OpticalGlyph {
@@ -763,7 +775,7 @@ Panel {
                 Layout.fillWidth: true
                 label: "Apply to Trackpad"
                 description: "Mirror these settings to the touchpad"
-                checked: root.status.apply_to_trackpad
+                checked: root.status.apply_to_trackpad === true
                 onClicked: root.toggleTrackpadMirror()
               }
             }
@@ -797,7 +809,7 @@ Panel {
                   Item { Layout.fillWidth: true }
                   Text {
                     text: Model.formatSpeed(root.status.sensitivity)
-                    color: Color.accent
+                    color: Commons.Color.accent
                     font.family: root.fontFamily
                     font.pixelSize: Style.font.caption
                     font.bold: true
@@ -944,7 +956,7 @@ Panel {
                   Item { Layout.fillWidth: true }
                   Text {
                     text: Model.formatScrollSpeed(root.status.scroll_factor)
-                    color: Color.accent
+                    color: Commons.Color.accent
                     font.family: root.fontFamily
                     font.pixelSize: Style.font.caption
                     font.bold: true
@@ -1362,7 +1374,7 @@ Panel {
 
                   Text {
                     text: "󰛤"
-                    color: Color.accent
+                    color: Commons.Color.accent
                     font.family: root.fontFamily
                     font.pixelSize: Style.font.body
                   }
@@ -1538,7 +1550,7 @@ Panel {
 
             Text {
               text: root.isSaving ? "Saving…" : (root.lastActionNote ? "✓ " + root.lastActionNote : "Live in Hyprland")
-              color: root.isSaving ? Color.accent : root.dim
+              color: root.isSaving ? Commons.Color.accent : root.dim
               font.family: root.fontFamily
               font.pixelSize: Style.font.caption
             }
@@ -1597,7 +1609,7 @@ Panel {
                 Layout.alignment: Qt.AlignVCenter
                 Text {
                   text: root.keybindData.total_active !== undefined ? String(root.keybindData.total_active) : "…"
-                  color: Color.accent
+                  color: Commons.Color.accent
                   font.family: root.fontFamily
                   font.pixelSize: Style.font.body
                   font.bold: true
